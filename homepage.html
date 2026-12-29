@@ -381,6 +381,7 @@ input[type="hidden"]#feeling {
     <button type="submit">submit button</button>
     </form>
     </div>
+    <p id="sharedFeedStatus" role="status" aria-live="polite"></p>
     <div id="posts"></div>
         <script>
         const resetMarker = 'blogDataReset_v2';
@@ -689,5 +690,8 @@ input[type="hidden"]#feeling {
             preview.style.display = 'none';
         });
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="shared-posts.js"></script>
   </body>
 </html>
