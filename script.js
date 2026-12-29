@@ -11,6 +11,42 @@ function getSupabase() {
   return window.appSupabase;
 }
 
+async function continueWithSession(session) {
+  if (!session || !session.user || !window.appSupabase) return;
+
+  const { data: profile, error } = await window.appSupabase
+    .from('profiles')
+    .select('username')
+    .eq('id', session.user.id)
+    .single();
+
+  if (error || !profile) {
+    showAuthMessage('You are signed in, but your profile could not be loaded.');
+    return;
+  }
+
+  localStorage.setItem('currentUser', profile.username);
+  window.location.replace('homepage.html');
+}
+
+if (window.appSupabase) {
+  window.appSupabase.auth.getSession().then(function ({ data, error }) {
+    if (error) {
+      showAuthMessage(error.message);
+      return;
+    }
+    continueWithSession(data.session);
+  });
+
+  window.appSupabase.auth.onAuthStateChange(function (event, session) {
+    if (event === 'SIGNED_IN') {
+      window.setTimeout(function () {
+        continueWithSession(session);
+      }, 0);
+    }
+  });
+}
+
 const loginForm = document.getElementById('Login-form');
 if (loginForm) {
   loginForm.addEventListener('submit', async function (event) {
@@ -84,3 +120,4 @@ if (signupForm) {
     signupForm.reset();
   });
 }
+
