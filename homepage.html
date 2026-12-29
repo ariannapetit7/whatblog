@@ -383,7 +383,8 @@ input[type="hidden"]#feeling {
     </div>
     <p id="sharedFeedStatus" role="status" aria-live="polite"></p>
     <div id="posts"></div>
-        <script>
+        <!-- Disabled legacy localStorage feed; shared-posts.js owns posts now. -->
+        <script type="text/plain">
         const resetMarker = 'blogDataReset_v2';
         try {
             if (localStorage.getItem(resetMarker) !== 'done') {
