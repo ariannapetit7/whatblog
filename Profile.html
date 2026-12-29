@@ -167,7 +167,7 @@
       </section>
     </main>
 
-    <script>
+    <script type="application/json">
       // Read the signed-in name and saved accounts from this browser's localStorage.
       const currentUser = localStorage.getItem('currentUser') || '';
       const accounts = JSON.parse(localStorage.getItem('blogAccounts') || '{}');
@@ -236,5 +236,9 @@
         });
       }
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="shared-data-pages.js"></script>
   </body>
 </html>
+
