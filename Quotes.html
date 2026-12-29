@@ -149,7 +149,7 @@
 
     <main id="quotes-list" aria-live="polite"></main>
 
-    <script>
+    <script type="application/json">
       // Quotes are saved in this browser, using the same localStorage approach as blog posts.
       const quotesKey = 'blogQuotes';
       const currentUser = localStorage.getItem('currentUser') || '';
@@ -269,5 +269,8 @@
 
       renderQuotes();
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="shared-data-pages.js"></script>
   </body>
 </html>
