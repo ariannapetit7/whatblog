@@ -212,7 +212,7 @@
       </section>
     </main>
 
-    <script>
+    <script type="application/json">
       const eventsKey = 'blogEvents';
       const currentUser = localStorage.getItem('currentUser') || '';
       const eventForm = document.getElementById('event-form');
@@ -461,5 +461,8 @@
 
       renderEvents();
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="shared-data-pages.js"></script>
   </body>
 </html>
