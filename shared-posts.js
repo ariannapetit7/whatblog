@@ -16,7 +16,7 @@
   let refreshing = false;
 
   function setStatus(message) {
-    status.textContent = message || '';
+    if (status) status.textContent = message || '';
   }
 
   function addText(parent, tag, className, value) {
@@ -31,6 +31,34 @@
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? 'Time unknown' : date.toLocaleString();
   }
+
+  moodChoices.forEach(function (choice) {
+    choice.addEventListener('click', function () {
+      const selected = feelingInput.value === choice.dataset.mood ? '' : choice.dataset.mood;
+      feelingInput.value = selected;
+      moodChoices.forEach(function (item) {
+        item.setAttribute('aria-pressed', String(item.dataset.mood === selected));
+      });
+    });
+  });
+
+  imageUpload.addEventListener('change', function () {
+    const file = imageUpload.files && imageUpload.files[0];
+    if (!file) {
+      preview.src = '#';
+      preview.style.display = 'none';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function (event) {
+      preview.src = event.target.result;
+      preview.style.display = 'block';
+    };
+    reader.onerror = function () {
+      setStatus('Could not read that image. Try another file.');
+    };
+    reader.readAsDataURL(file);
+  });
 
   async function getUsernames(ids) {
     const uniqueIds = Array.from(new Set(ids.filter(Boolean)));
@@ -244,23 +272,31 @@
       const title = titleInput.value.trim();
       const content = contentInput.value.trim();
       if (!title || !content) return;
-      const { data: created, error: createError } = await client.from('posts').insert({
-        author_id: user.id,
-        title: title,
-        content: content,
-        feeling: feelingInput.value || '',
-        image_url: imageUpload.files.length ? preview.src : ''
-      }).select().single();
-      if (createError) {
-        setStatus('Could not publish your post: ' + createError.message);
-        return;
+      const submitButton = form.querySelector('[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+      try {
+        const { error: createError } = await client.from('posts').insert({
+          author_id: user.id,
+          title: title,
+          content: content,
+          feeling: feelingInput.value || '',
+          image_url: imageUpload.files.length ? preview.src : ''
+        });
+        if (createError) {
+          setStatus('Could not publish your post: ' + createError.message);
+          return;
+        }
+        form.reset();
+        moodChoices.forEach(function (choice) { choice.setAttribute('aria-pressed', 'false'); });
+        preview.src = '#';
+        preview.style.display = 'none';
+        setStatus('Your post is shared.');
+        await loadPosts();
+      } catch (error) {
+        setStatus('Could not publish your post: ' + (error.message || 'Check your connection and Supabase policies.'));
+      } finally {
+        if (submitButton) submitButton.disabled = false;
       }
-      form.reset();
-      moodChoices.forEach(function (choice) { choice.setAttribute('aria-pressed', 'false'); });
-      preview.src = '#';
-      preview.style.display = 'none';
-      setStatus('Your post is shared.');
-      await loadPosts();
     }, true);
 
     await loadPosts();
@@ -269,4 +305,8 @@
       .subscribe();
   }
 
-  start();
+  start().catch(function (error) {
+    setStatus('Could not connect to the posts service: ' + (error.message || 'Unknown error.'));
+  });
+})();
+
